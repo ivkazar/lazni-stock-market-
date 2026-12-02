@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Berza – simulacija trgovanja</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--tx:#141922;--mut:#667085;--bd:#e2e6ee;--ac:#2563eb;--acx:#fff;--up:#0a8f4e;--dn:#d92d20;--hl:#eaf1ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1016;--card:#171b23;--tx:#e8ecf3;--mut:#98a2b3;--bd:#2a313d;--ac:#6b9bff;--acx:#0d1016;--up:#35c27a;--dn:#ff6b5e;--hl:#1c2740;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1016;--card:#171b23;--tx:#e8ecf3;--mut:#98a2b3;--bd:#2a313d;--ac:#6b9bff;--acx:#0d1016;--up:#35c27a;--dn:#ff6b5e;--hl:#1c2740;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-size:18px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.g2{grid-template-columns:1.2fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.g3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;min-width:0}
+h2{margin:0 0 10px;font-size:16px}
+.mut{color:var(--mut);font-size:13px}
+.big{font-size:22px;font-weight:700}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}
+tr.me td{background:var(--hl)}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;width:100%}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.s{background:var(--dn);color:#fff;border-color:var(--dn);font-weight:600}
+button.b{background:var(--up);color:#fff;border-color:var(--up);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+.auth{max-width:420px;margin:24px auto}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.tabs .on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1}
+.msg{margin-top:10px;font-size:14px;min-height:20px}
+.ban{font-size:13px;padding:8px 12px;border-radius:10px;background:var(--hl);margin-bottom:14px}
+ul{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+li{padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.hide{display:none}
+body{background:radial-gradient(900px 380px at 50% -120px,var(--hl),transparent 70%),var(--bg);-webkit-font-smoothing:antialiased}
+header{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 45%,var(--up)));color:var(--acx);font-weight:800;box-shadow:0 6px 14px -6px var(--ac)}
+.logo.lg{width:56px;height:56px;border-radius:16px;font-size:28px}
+.brand b{font-size:19px;letter-spacing:-.02em}
+.chip{padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);font-size:13px;color:var(--mut);max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:empty{display:none}
+@media(max-width:600px){.sub{display:none}}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 28px -16px rgba(16,24,40,.22)}
+h2{font-size:15px;letter-spacing:-.01em}
+.hero{text-align:center;margin-bottom:16px}.hero h1{margin:12px 0 4px;font-size:24px;letter-spacing:-.02em}.hero p{margin:0}
+.auth{padding:24px}
+input,select{padding:11px 13px;border-radius:12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+button{border-radius:12px;transition:transform .08s,filter .15s}
+button:hover:not(:disabled){filter:brightness(1.07)}button:active:not(:disabled){transform:scale(.98)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.p{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,#7c3aed));padding:11px 14px}
+.tabs{background:var(--bg);padding:4px;border-radius:14px;border:1px solid var(--bd)}.tabs button{border:0;background:transparent;color:var(--mut)}.tabs .on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(16,24,40,.18);font-weight:600}
+.stat{position:relative;overflow:hidden;padding-left:22px}.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--ac),color-mix(in srgb,var(--ac) 40%,var(--up)))}
+.big{font-size:24px;letter-spacing:-.02em}
+th{text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+tbody tr:hover td{background:color-mix(in srgb,var(--ac) 7%,transparent)}
+#mk button{padding:6px 12px;font-size:13px;color:var(--ac);border-color:color-mix(in srgb,var(--ac) 35%,var(--bd));background:color-mix(in srgb,var(--ac) 8%,transparent)}
+#mk td:nth-child(3){font-weight:600}
+#lb tr:nth-child(1) td{background:color-mix(in srgb,#f5b301 16%,transparent)}#lb tr:nth-child(2) td{background:color-mix(in srgb,#98a2b3 16%,transparent)}#lb tr:nth-child(3) td{background:color-mix(in srgb,#c2773a 15%,transparent)}
+#lb tr.me td{font-weight:700;box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--ac) 10%,transparent)}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.pill.on{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}
+.pill.off{background:color-mix(in srgb,var(--dn) 14%,transparent);color:var(--dn)}
+.tape{overflow:hidden;white-space:nowrap;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:16px}
+#tp{display:inline-block;padding:10px 0;animation:tp 45s linear infinite}
+#tp>span{display:inline-block;margin-right:30px;font-size:13px;font-variant-numeric:tabular-nums}
+#tp i{font-style:normal;font-weight:600}
+@keyframes tp{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#tp{animation:none}}
+.bs{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.03em}
+.bs.buy{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}.bs.sell{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn)}
+li{padding:8px 10px}
+#news li{border-left:3px solid var(--ac);margin-bottom:6px;border-bottom:0;background:color-mix(in srgb,var(--ac) 5%,transparent);border-radius:0 8px 8px 0}
+#buy,#sell{padding:12px;font-size:16px}
+#lb td:nth-child(2),#lb th:nth-child(2){text-align:left}
+.pill{border-radius:14px;line-height:1.35}
+@media(max-width:600px){.g3{grid-template-columns:1fr 1fr}.g3>.stat:nth-child(3){grid-column:1/-1}.big{font-size:20px}.wrap{padding:12px}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{padding:5px 11px;font-size:13px;border-radius:999px}
+#pf button{padding:5px 10px;font-size:12px;color:var(--dn);border-color:color-mix(in srgb,var(--dn) 35%,var(--bd));background:color-mix(in srgb,var(--dn) 8%,transparent)}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo">↗</span><b>Berza</b><span class="mut sub">studentska simulacija</span></div><div id="who" class="chip"></div></header>
+<div class="wrap">
+  <div id="ban" class="ban hide"></div>
+
+  <section id="auth" class="card auth">
+    <div class="hero"><span class="logo lg">↗</span><h1>Studentska berza</h1><p class="mut">Trguj virtuelnim novcem, prati vijesti i popni se na rang listu.</p></div>
+    <div class="tabs"><button id="tL" class="on" type="button">Prijava</button><button id="tR" type="button">Registracija</button></div>
+    <div id="fName"><label for="name">Ime i prezime studenta</label><input id="name" autocomplete="name" maxlength="40"></div>
+    <label for="idx">Broj indeksa (do 3 cifre / 2 cifre)</label><input id="idx" placeholder="npr. 123/26" autocomplete="username" maxlength="6">
+    <label for="pw">Lozinka</label><input id="pw" type="password" autocomplete="current-password" maxlength="64">
+    <div class="row"><button id="go" class="p" type="button">Prijavi se</button></div>
+    <div id="amsg" class="msg"></div>
+    <p class="mut">Novi nalog dobija <b>$100.000</b> virtuelnog novca. Ne koristi lozinku koju koristiš drugdje.</p>
+  </section>
+
+  <div id="app" class="hide">
+    <div class="tape"><div id="tp"></div></div>
+    <div class="g3">
+      <div class="card stat"><div class="mut">💵 Gotovina</div><div id="sCash" class="big"></div></div>
+      <div class="card stat"><div class="mut">💼 Vrijednost portfelja</div><div id="sEq" class="big"></div></div>
+      <div class="card stat"><div class="mut">📊 Profit</div><div id="sPl" class="big"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="grid">
+        <div class="card">
+          <h2>Tržište (uživo)</h2><div id="mst" class="mut" style="margin:-4px 0 8px"></div>
+          <div class="scroll"><table><thead><tr><th>Simbol</th><th>Cijena</th><th>Od otvaranja</th><th></th></tr></thead><tbody id="mk"></tbody></table></div>
+          <p class="mut">Cijene su simulirane (nisu stvarne) i iste su za sve korisnike. Osvježavaju se svake 3 sekunde.</p>
+        </div>
+        <div class="card">
+          <h2>Nalog za trgovanje</h2>
+          <div id="lock" class="ban hide" style="color:var(--dn)">🔒 Berza je zatvorena (00:00–14:00). Kupovina i prodaja su zaključane dok se ne otvori u 14:00.</div>
+          <label for="sym">Akcija</label><select id="sym"></select>
+          <div id="ctitle" class="mut" style="margin-top:10px"></div><div id="chart"></div>
+          <div class="mut" style="font-size:12px">Oznake na grafikonu pokazuju trenutak objave vijesti o odabranoj akciji (pređi mišem ili dodirni oznaku za naslov).</div>
+          <label for="qty">Iznos ulaganja (USD)</label><input id="qty" type="number" min="1" step="0.01" value="1000" inputmode="decimal">
+          <div class="chips"><button type="button" data-v="1000">$1.000</button><button type="button" data-v="5000">$5.000</button><button type="button" data-v="10000">$10.000</button><button type="button" data-v="cash">Sav novac</button></div>
+          <div id="tinfo" class="mut" style="margin-top:8px"></div>
+          <div class="row"><button id="buy" class="b" type="button">Kupi</button><button id="sell" class="s" type="button">Prodaj</button></div>
+          <div id="tmsg" class="msg"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">Moj portfelj</h2><button id="sellAllBtn" type="button" class="s" style="padding:6px 12px;font-size:13px">Prodaj sve</button></div>
+          <div class="scroll"><table><thead><tr><th>Simbol</th><th>Kom.</th><th>Prosj. cijena</th><th>Vrijednost</th><th>P/L</th><th></th></tr></thead><tbody id="pf"></tbody></table></div>
+        </div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card"><h2>📰 Vijesti</h2><div id="nxt" class="mut"></div><ul id="news"></ul>
+          <p class="mut">● manja, ●● srednja, ●●● velika vijest. Vijesti su izmišljene i služe samo za simulaciju.</p></div>
+        <div class="card"><h2>🏆 Rang lista (po profitu)</h2>
+          <div class="scroll"><table><thead><tr><th>#</th><th>Student</th><th>Profit</th><th>%</th></tr></thead><tbody id="lb"></tbody></table></div></div>
+        <div class="card"><h2>Tok razmjene</h2><ul id="feed"></ul></div>
+      </div>
+    </div>
+    <p style="margin-top:16px"><button id="out" type="button">Odjavi se</button></p>
+  </div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;for(const x of k.flat())e.append(x instanceof Node?x:document.createTextNode(x));return e};
+const usd=n=>{n=Math.round(n*100)/100||0;return(n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+const pct=n=>(n>=0?"+":"")+n.toFixed(2)+"%";
+const cls=n=>n>=0?"up":"dn";
+const START=100000,T0=Date.UTC(2026,11,1),STEP=3000;
+const SYMS=[["AAPL",230],["MSFT",430],["NVDA",140],["TSLA",250],["AMZN",200],["GOOGL",175],["META",580],["NFLX",700]];
+
+/* deterministično tržište: ista cijena za sve u istom trenutku */
+const hh=(a,b)=>{let x=(Math.imul(a+1,374761393)+Math.imul(b+1,668265263))|0;x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967296};
+const zz=(i,k)=>(hh(i,k*4)+hh(i,k*4+1)+hh(i,k*4+2)+hh(i,k*4+3)-2)*1.7320508;
+/* vijesti: p=period, o=pomak, r=trajanje promjene (u koracima od 3 s), m=ukupna promjena cijene */
+const EV=[{p:100,o:0,r:20,m:0.015},{p:600,o:40,r:40,m:0.04},{p:2400,o:140,r:80,m:0.10}];
+const evInfo=(c,n)=>({s:Math.floor(hh(50+c,n)*SYMS.length),up:hh(60+c,n)<0.5});
+let K=0;const X=SYMS.map(()=>0),HN=1200,H=SYMS.map(()=>[]);
+const adv=to=>{while(K<to){K++;for(let i=0;i<X.length;i++)X[i]=X[i]*0.99998+0.0016*zz(i,K);
+  EV.forEach((e,c)=>{const m=K-e.o;if(m>=0){const n=Math.floor(m/e.p);if(m-n*e.p<e.r){const f=evInfo(c,n);X[f.s]+=(f.up?1:-1)*e.m/e.r}}});
+  if(K>to-HN)for(let i=0;i<X.length;i++){const a=H[i];a.push(px(i));if(a.length>HN)a.shift()}}};
+const px=i=>Math.round(SYMS[i][1]*Math.exp(X[i])*100)/100;
+adv(Math.floor((Date.now()-T0)/STEP));
+const P0=SYMS.map((_,i)=>px(i));let prev=P0.slice();
+
+/* skladište: zajedničko (db) ili lokalno (localStorage) */
+let mode="local",DB=null,ACCS={},me=null;const mem={};
+const ls={g(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return mem[k]||null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}};
+const loadLocal=()=>{ACCS=ls.g("berza:acc")||{}};
+const idxOk=s=>/^\d{1,3}\/\d{2}$/.test(s.trim());
+const norm=s=>s.trim().replace(/^0+(?=\d)/,"").replace("/","-");
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const HOLDER=rnd();
+async function hashPw(pw,salt){const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(pw),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:e.encode(salt),iterations:100000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function getAuth(id){if(mode==="shared"){const d=await DB.collection("auth").doc(id).get();return d.exists?d.data():null}return (ls.g("berza:auth")||{})[id]||null}
+async function putAuth(id,v){if(mode==="shared")return DB.collection("auth").doc(id).set(v);const a=ls.g("berza:auth")||{};a[id]=v;ls.s("berza:auth",a)}
+async function putAcc(a){if(mode==="shared"){await DB.collection("accounts").doc(a.id).set(a)}else{const all=ls.g("berza:acc")||{};all[a.id]=a;ls.s("berza:acc",all)}ACCS[a.id]=a}
+const toLocal=()=>{mode="local";loadLocal();banner()};
+
+async function register(name,idx,pw){
+  const id=norm(idx);
+  if(name.trim().length<3)throw "Unesi ime i prezime.";
+  if(!idxOk(idx))throw "Broj indeksa mora biti u formatu 123/26: do 3 cifre, kosa crta i 2 cifre.";
+  if(pw.length<6)throw "Lozinka mora imati bar 6 znakova.";
+  try{
+    if(mode==="shared"){const r=await DB.collection("locks").doc(id).acquire({holder:HOLDER,ttlMs:5000});if(!r.acquired)throw "Pokušaj ponovo za nekoliko sekundi."}
+    if(await getAuth(id))throw "Taj broj indeksa je već registrovan. Prijavi se.";
+    const salt=rnd();await putAuth(id,{salt,hash:await hashPw(pw,salt)});
+    await putAcc({id,idx:idx.trim().slice(0,20),name:name.trim().slice(0,40),cash:START,pos:{},recent:[],t:Date.now()});
+  }catch(e){
+    if(typeof e==="string")throw e;
+    if(mode==="shared"){toLocal();return register(name,idx,pw)}
+    throw "Greška pri registraciji.";
+  }
+  ls.s("berza:me",id);me=id;
+}
+async function login(idx,pw){
+  if(!idxOk(idx))throw "Broj indeksa mora biti u formatu 123/26.";
+  const id=norm(idx);let au;
+  try{au=await getAuth(id)}catch(e){if(mode==="shared"){toLocal();au=await getAuth(id)}else throw "Greška pri prijavi."}
+  if(!au)throw mode==="local"?"Nalog ne postoji u ovom pregledniku (lokalni režim: nalozi s drugih uređaja se ne vide). Registruj se ovdje ili traži pristup za zajednički režim.":"Nalog ne postoji. Registruj se.";
+  if(await hashPw(pw,au.salt)!==au.hash)throw "Pogrešna lozinka.";
+  ls.s("berza:me",id);me=id;
+}
+const fq=q=>String(Number(q.toFixed(4)));
+async function trade(sym,side,amt){
+  if(!mkt().open)throw "Berza je zatvorena (00:00–14:00). Trguje se od 14:00 do 24:00.";
+  const a=JSON.parse(JSON.stringify(ACCS[me])),i=SYMS.findIndex(s=>s[0]===sym),p=px(i);
+  const pos=a.pos[sym]||{q:0,c:0};let cost,q,all=false;
+  if(side==="B"){
+    cost=amt;if(cost>a.cash+1e-9)throw "Nemaš dovoljno gotovine.";
+    q=Math.round(cost/p*1e6)/1e6;a.cash=Math.round((a.cash-cost)*100)/100;pos.q+=q;pos.c+=cost;
+  }else{
+    if(pos.q<=0)throw "Nemaš akcije "+sym+".";
+    const val=pos.q*p;
+    if(amt>=val-0.005){cost=Math.round(val*100)/100;q=pos.q;pos.q=0;pos.c=0;all=true}
+    else{cost=amt;q=Math.round(cost/p*1e6)/1e6;pos.c-=pos.c*q/pos.q;pos.q-=q}
+    a.cash=Math.round((a.cash+cost)*100)/100;
+  }
+  if(pos.q>1e-9)a.pos[sym]=pos;else delete a.pos[sym];
+  a.recent=[{t:Date.now(),s:side,y:sym,q,p,a:cost},...(a.recent||[])].slice(0,12);
+  try{await putAcc(a)}catch(e){throw "Upis nije uspio. Provjeri vezu."}
+  return{cost,q,all};
+}
+async function sellAll(syms){
+  if(!mkt().open)throw "Berza je zatvorena (00:00–14:00). Trguje se od 14:00 do 24:00.";
+  const a=JSON.parse(JSON.stringify(ACCS[me])),now=Date.now();let tot=0,n=0;
+  for(const sym of syms){const pos=a.pos[sym];if(!pos||pos.q<=0)continue;
+    const p=px(SYMS.findIndex(s=>s[0]===sym)),cost=Math.round(pos.q*p*100)/100;
+    a.cash=Math.round((a.cash+cost)*100)/100;a.recent=[{t:now,s:"S",y:sym,q:pos.q,p,a:cost},...(a.recent||[])];delete a.pos[sym];tot+=cost;n++}
+  if(!n)throw "Nemaš akcija za prodaju.";
+  a.recent=a.recent.slice(0,12);
+  try{await putAcc(a)}catch(e){throw "Upis nije uspio. Provjeri vezu."}
+  return{tot,n};
+}
+async function runSell(syms){
+  const m=$("#tmsg");m.className="msg";m.textContent="";tradeBusy=true;
+  document.querySelectorAll("#pf button,#sellAllBtn,#buy,#sell").forEach(b=>b.disabled=true);
+  try{const r=await sellAll(syms);m.className="msg up";m.textContent="Prodato: "+(r.n>1?r.n+" pozicija, ":"")+"ukupno "+usd(r.tot)+".";draw()}
+  catch(e){m.className="msg dn";m.textContent=typeof e==="string"?e:"Greška."}
+  tradeBusy=false;status();
+}
+const equity=a=>a.cash+Object.entries(a.pos||{}).reduce((s,[y,v])=>s+v.q*px(SYMS.findIndex(t=>t[0]===y)),0);
+
+/* prikaz */
+function banner(){const b=$("#ban");b.classList.remove("hide");b.textContent=mode==="shared"?"Zajednički režim: nalozi i rang lista dijele se među svim korisnicima.":"Lokalni režim: nalozi se čuvaju samo u ovom pregledniku, a rang lista prikazuje samo naloge s ovog uređaja."}
+function draw(){
+  const a=ACCS[me];if(!a)return;
+  $("#who").textContent=a.name+" · indeks "+a.idx;
+  const eq=equity(a),pl=eq-START;
+  $("#sCash").textContent=usd(a.cash);$("#sEq").textContent=usd(eq);
+  const sp=$("#sPl");sp.textContent=usd(pl)+" ("+pct(pl/START*100)+")";sp.className="big "+cls(pl);
+  const mk=$("#mk");mk.replaceChildren();
+  SYMS.forEach((s,i)=>{const p=px(i),ch=(p/P0[i]-1)*100,t=p>prev[i]?"up":p<prev[i]?"dn":"";
+    const b=el("button","","Trguj");b.onclick=()=>{$("#sym").value=s[0];info();$("#qty").focus()};
+    mk.append(el("tr","",el("td","",el("b","",s[0])),el("td",t,usd(p)),el("td",cls(ch),pct(ch)),el("td","",b)))});
+  prev=SYMS.map((_,i)=>px(i));
+  const pf=$("#pf");pf.replaceChildren();
+  const ent=Object.entries(a.pos||{});
+  if(!ent.length)pf.append(el("tr","",el("td","mut","Još nemaš akcija."),el("td"),el("td"),el("td"),el("td"),el("td")));
+  ent.forEach(([y,v])=>{const p=px(SYMS.findIndex(t=>t[0]===y)),val=v.q*p,g=val-v.c,sb=el("button","","Prodaj sve");sb.onclick=()=>runSell([y]);
+    pf.append(el("tr","",el("td","",el("b","",y)),el("td","",fq(v.q)),el("td","",usd(v.c/v.q)),el("td","",usd(val)),el("td",cls(g),usd(g)),el("td","",sb)))});
+  const rows=Object.values(ACCS).map(x=>({x,e:equity(x)})).sort((u,v)=>v.e-u.e).slice(0,50);
+  const lb=$("#lb");lb.replaceChildren();
+  rows.forEach((r,n)=>{const g=r.e-START;
+    lb.append(el("tr",r.x.id===me?"me":"",el("td","",["🥇","🥈","🥉"][n]||String(n+1)),el("td","",r.x.name+" ("+r.x.idx+")"),el("td",cls(g),usd(g)),el("td",cls(g),pct(g/START*100))))});
+  const ev=[];Object.values(ACCS).forEach(x=>(x.recent||[]).forEach(r=>ev.push({n:x.name,...r})));
+  ev.sort((u,v)=>v.t-u.t);
+  const fd=$("#feed");fd.replaceChildren();
+  if(!ev.length)fd.append(el("li","mut","Još nema razmjena."));
+  ev.slice(0,30).forEach(r=>fd.append(el("li","",el("span","mut",new Date(r.t).toLocaleTimeString("sr-Latn-RS")+" "),el("b","",r.n)," ",el("span","bs "+(r.s==="B"?"buy":"sell"),r.s==="B"?"KUPIO":"PRODAO")," "+usd(r.a??r.q*r.p)+" u "+r.y+" ("+fq(r.q)+" kom. po "+usd(r.p)+")")));
+  news();info();status();tape();
+}
+function info(){
+  const a=ACCS[me];if(!a)return;chart();
+  const sym=$("#sym").value,i=SYMS.findIndex(s=>s[0]===sym),p=px(i),amt=+$("#qty").value||0,own=(a.pos[sym]||{q:0}).q;
+  $("#tinfo").textContent="Cijena "+usd(p)+" · za "+usd(amt)+" dobijaš ≈ "+fq(amt/p)+" kom. · slobodno "+usd(a.cash)+" · u portfelju: "+fq(own)+" kom. ("+usd(own*p)+")";
+}
+const HEAD=[
+["Distributeri javljaju rekordnu potražnju u prvim sedmicama prodaje","Dobavljači uvode dodatne smjene u fabrikama uoči praznika","Nove prepreke u isporuci ključnih komponenti iz Azije","Evropski regulator otvorio dodatnu istragu o prodavnici aplikacija"],
+["Navodno pred potpisivanjem veliki državni ugovor za cloud usluge","Korisnika AI alata u poslovnom paketu više nego što se očekivalo","Ključni klijenti traže ponovno pregovaranje cloud ugovora","Prekid usluga pogodio više velikih preduzeća"],
+["Vodeći cloud provajderi najavljuju nove velike narudžbe čipova","Proizvodnja se ubrzava zbog nestašice zaliha","Regulator razmatra nova ograničenja izvoza naprednih čipova","Rivali predstavili jeftiniji čip sličnih performansi"],
+["Isporuke vozila u regionu iznad očekivanja analitičara","Pregovori o proširenju fabrike zbog velike potražnje","Povlačenje dijela vozila zbog problema sa softverom","Kod prodavaca rastu zalihe neprodatih vozila"],
+["Prodaja uoči praznika bilježi rekordne dnevne brojke","Cloud sektor potpisuje nove višegodišnje ugovore","Radnici u skladištima najavljuju štrajk uoči praznika","Regulatori ispituju odnos platforme prema prodavcima"],
+["Novi AI proizvod stekao milionske korisnike u prvoj sedmici","Oglašivači povećavaju budžete na video platformi","Sud odbio žalbu u sporu oko dominacije pretrage","Oglašivači usporavaju potrošnju na pretraživaču"],
+["Broj dnevnih korisnika raste brže nego što se očekivalo","Novi format oglasa donosi veće prihode partnerima","Nova istraga zbog zaštite podataka mladih korisnika","Mlađi korisnici sve češće napuštaju glavnu mrežu"],
+["Nova serija pokorila ljestvice gledanosti u desetinama zemalja","Pretplatnici rastu nakon uvođenja jeftinijeg paketa","Dvije velike produkcije odgođene zbog spora sa sindikatima","Otkazivanja pretplate rastu nakon poskupljenja paketa"]];
+const TIER=["●","●●","●●●"];
+function news(){
+  const L=[];
+  EV.forEach((e,c)=>{if(K<e.o)return;const n0=Math.floor((K-e.o)/e.p);for(let n=n0;n>=Math.max(0,n0-9);n--)L.push({c,n,t:T0+(e.o+n*e.p)*STEP})});
+  L.sort((a,b)=>b.t-a.t);
+  const u=$("#news");u.replaceChildren();
+  L.slice(0,14).forEach(({c,n,t})=>{const f=evInfo(c,n),h=HEAD[f.s][(f.up?0:2)+Math.floor(hh(80+c,n)*2)];
+    u.append(el("li","",el("span","mut",new Date(t).toLocaleTimeString("sr-Latn-RS",{hour:"2-digit",minute:"2-digit"})+" "+TIER[c]+" "),el("b","",SYMS[f.s][0]+": "),h))});
+  nxt();
+}
+function chart(){
+  const sym=$("#sym").value,i=SYMS.findIndex(s=>s[0]===sym),d=H[i],n=d.length;if(n<2)return;
+  const W=560,Ht=210,pl=6,pr=62,pt=12,pb=22,mn=Math.min(...d),mx=Math.max(...d),r=(mx-mn)||1,mins=Math.round(n*3/60);
+  const x=j=>pl+(W-pl-pr)*(j+HN-n)/(HN-1),y=v=>pt+(Ht-pt-pb)*(1-(v-mn)/r);
+  const col=d[n-1]>=d[0]?"var(--up)":"var(--dn)";
+  let s='<svg viewBox="0 0 '+W+' '+Ht+'" style="width:100%;height:auto;display:block">';
+  [0,0.5,1].forEach(t=>{const v=mn+r*t,yy=y(v);s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" style="stroke:var(--bd)"/><text x="'+(W-pr+5)+'" y="'+(yy+4)+'" style="fill:var(--mut);font-size:11px">'+usd(v)+'</text>'});
+  s+='<text x="'+pl+'" y="'+(Ht-5)+'" style="fill:var(--mut);font-size:11px">prije '+mins+' min</text><text x="'+(W-pr)+'" y="'+(Ht-5)+'" text-anchor="end" style="fill:var(--mut);font-size:11px">sada</text>';
+  EV.forEach((e,c)=>{if(K<e.o)return;for(let m=Math.floor((K-e.o)/e.p);m>=0;m--){
+    const j=n-1-(K-(e.o+m*e.p));if(j<0)break;const f=evInfo(c,m);if(f.s!==i)continue;
+    const cx=x(j).toFixed(1),z=5+c*2.5;
+    s+='<g><title>'+HEAD[f.s][(f.up?0:2)+Math.floor(hh(80+c,m)*2)]+'</title><line x1="'+cx+'" x2="'+cx+'" y1="'+pt+'" y2="'+(Ht-pb)+'" stroke-dasharray="3 3" style="stroke:var(--ac);opacity:.6"/><polygon points="'+cx+','+(pt+z*1.6)+' '+(cx-z)+','+pt+' '+(+cx+z)+','+pt+'" style="fill:var(--ac)"/></g>'}});
+  s+='<path d="'+d.map((v,j)=>(j?"L":"M")+x(j).toFixed(1)+" "+y(v).toFixed(1)).join("")+'" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:'+col+'"/></svg>';
+  $("#chart").innerHTML=s;
+  $("#ctitle").textContent=sym+" · zadnjih "+mins+" min · "+usd(d[n-1])+" ("+pct((d[n-1]/d[0]-1)*100)+")";
+}
+const TZ="Europe/Podgorica",OPEN_H=14;let tradeBusy=false;
+function mkt(){
+  let h,m,s;
+  try{const p=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()),g=t=>+p.find(x=>x.type===t).value;h=g("hour");m=g("minute");s=g("second")}
+  catch(e){const d=new Date();h=d.getHours();m=d.getMinutes();s=d.getSeconds()}
+  const t=h*3600+m*60+s,open=t>=OPEN_H*3600;
+  return{open,left:open?86400-t:OPEN_H*3600-t};
+}
+const hms=n=>Math.floor(n/3600)+":"+String(Math.floor(n%3600/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+function status(){
+  const k=mkt();
+  $("#mst").textContent=k.open?"🟢 Berza je otvorena (14:00–24:00). Zatvara se za "+hms(k.left):"🔴 Berza je zatvorena (00:00–14:00). Otvara se u 14:00, za "+hms(k.left)+". Cijene se i dalje mijenjaju, ali trgovanje nije moguće.";
+  $("#mst").className="pill "+(k.open?"on":"off");
+  const has=!!(me&&ACCS[me]&&Object.keys(ACCS[me].pos||{}).length);
+  $("#lock").classList.toggle("hide",k.open);$("#qty").disabled=!k.open;
+  if(!tradeBusy){
+    $("#buy").disabled=$("#sell").disabled=!k.open;
+    document.querySelectorAll(".chips button,#mk button,#pf button").forEach(b=>b.disabled=!k.open);
+    $("#sellAllBtn").disabled=!k.open||!has;
+  }
+}
+function tape(){
+  const t=$("#tp");
+  if(!t.children.length)for(let r=0;r<2;r++)SYMS.forEach(()=>t.append(el("span")));
+  [...t.children].forEach((sp,j)=>{const i=j%SYMS.length,p=px(i),ch=(p/P0[i]-1)*100;sp.replaceChildren(el("b","",SYMS[i][0]+" "),usd(p)+" ",el("i",cls(ch),pct(ch)))});
+}
+function nxt(){
+  const ks=(Date.now()-T0)/STEP;let b=1e18;
+  EV.forEach(e=>{const nx=ks<e.o?e.o:e.o+(Math.floor((ks-e.o)/e.p)+1)*e.p;b=Math.min(b,nx)});
+  const s=Math.max(0,Math.round((b-ks)*STEP/1000));
+  $("#nxt").textContent="Sljedeća vijest za "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function show(on){$("#auth").classList.toggle("hide",on);$("#app").classList.toggle("hide",!on);if(on)draw();else $("#who").textContent=""}
+
+/* događaji */
+let reg=false;
+const setTab=r=>{reg=r;$("#tL").classList.toggle("on",!r);$("#tR").classList.toggle("on",r);$("#fName").classList.toggle("hide",!r);$("#go").textContent=r?"Napravi nalog":"Prijavi se";$("#pw").autocomplete=r?"new-password":"current-password";$("#amsg").textContent=""};
+$("#tL").onclick=()=>setTab(false);$("#tR").onclick=()=>setTab(true);setTab(false);
+let ready;
+$("#go").onclick=async()=>{
+  const m=$("#amsg"),b=$("#go");m.className="msg";m.textContent="";b.disabled=true;
+  try{await ready;if(reg)await register($("#name").value,$("#idx").value,$("#pw").value);else await login($("#idx").value,$("#pw").value);
+    if(!ACCS[me]){const d=await DB.collection("accounts").doc(me).get();if(d.exists)ACCS[me]=d.data()}
+    if(!ACCS[me])throw "Nalog nije pronađen.";
+    $("#pw").value="";show(true)}
+  catch(e){m.className="msg dn";m.textContent=typeof e==="string"?e:"Došlo je do greške."}
+  b.disabled=false};
+$("#out").onclick=()=>{ls.s("berza:me",null);me=null;show(false)};
+$("#sym").append(...SYMS.map(s=>el("option","",s[0])));
+$("#sym").onchange=info;$("#qty").oninput=info;
+document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{const a=ACCS[me];if(!a)return;$("#qty").value=b.dataset.v==="cash"?Math.floor(a.cash*100)/100:b.dataset.v;info()});
+for(const[id,side]of[["buy","B"],["sell","S"]])$("#"+id).onclick=async()=>{
+  const m=$("#tmsg"),amt=Math.round(+$("#qty").value*100)/100;m.className="msg";m.textContent="";
+  if(!(amt>=1)){m.className="msg dn";m.textContent="Unesi iznos od najmanje $1.";return}
+  tradeBusy=true;$("#buy").disabled=$("#sell").disabled=true;
+  try{const sy=$("#sym").value,r=await trade(sy,side,amt);m.className="msg up";m.textContent=(side==="B"?"Kupljeno: ":"Prodato: ")+usd(r.cost)+" u "+sy+" ("+fq(r.q)+" kom.)"+(r.all?" – cijela pozicija.":".");draw()}
+  catch(e){m.className="msg dn";m.textContent=typeof e==="string"?e:"Greška."}
+  tradeBusy=false;status()};
+
+(()=>{const b=$("#sellAllBtn"),txt=b.textContent;let t=null;
+  b.onclick=()=>{if(t===null){b.textContent="Potvrdi prodaju svega?";t=setTimeout(()=>{b.textContent=txt;t=null},4000);return}
+    clearTimeout(t);t=null;b.textContent=txt;runSell(Object.keys((ACCS[me]||{}).pos||{}))}})();
+setInterval(()=>{const to=Math.floor((Date.now()-T0)/STEP);if(to!==K){adv(to);if(me)draw()}else if(me)nxt();if(me)status()},1000);
+addEventListener("storage",()=>{if(mode==="local"){loadLocal();if(me)draw()}});
+
+/* pokretanje: pokušaj zajedničku bazu, inače lokalno */
+ready=(async()=>{
+  try{
+    const c=window.claude&&await window.claude.use("db");
+    if(c){const u=await window.claude.use("user");const w=u?await u.can("data.write"):null;if(w!==false){DB=c;mode="shared"}}
+  }catch(e){}
+  if(mode==="shared"){
+    await new Promise(res=>{let done=false;const f=()=>{if(!done){done=true;res()}};setTimeout(f,6000);
+      DB.collection("accounts").onSnapshot(s=>{ACCS={};s.docs.forEach(d=>ACCS[d.id]=d.data());f();if(me)draw()},()=>{toLocal();f()})});
+  }else loadLocal();
+  banner();
+  const id=ls.g("berza:me");if(id&&ACCS[id]){me=id;show(true)}
+})();
+})();
+</script>
+</body>
+</html>
